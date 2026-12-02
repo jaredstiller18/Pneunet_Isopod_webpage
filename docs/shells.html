@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shell Geometry | Isopod-Inspired Soft Robotic Actuation</title>
+  <meta name="description" content="A segmented soft PneuNet actuator designed by simulation to roll up joint-by-joint like the giant isopod Bathynomus.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Isopod-Inspired Soft Robotic Actuation</a>
+      <button class="menu-btn" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">&#9776;</button>
+    </div>
+    <nav class="tabs wrap">
+      <a href="index.html">Overview</a>
+      <a href="pneunets.html">PneuNets</a>
+      <a href="targets.html">Targets</a>
+      <a href="optimization.html">Optimization</a>
+      <a href="shells.html" class="active" aria-current="page">Shell Geometry</a>
+      <a href="build.html">Build & Test</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+
+    <h1>Shell geometry</h1>
+    <p class="lede">All 14 shell plates are generated in Python from the CT measurements. Change one input and every
+      plate, and every check, regenerates.</p>
+
+    <nav class="subnav">
+      <a href="#inputs">CT/imaging inputs</a><a href="#steps">Operating steps</a>
+      <a href="#renders">Renders &amp; checks</a><a href="#connect">How it connects</a>
+    </nav>
+
+    <section id="inputs">
+      <h2>CT/imaging inputs</h2>
+      <figure>
+        <img src="img/shell-ct-inputs.jpg" alt="Sagittal section of plate pe7 and the transverse plate section, to scale">
+        <figcaption>Left: sagittal section of pe7 (arc 25.0 mm) on the 65.1 mm underside radius. Right: the transverse
+          section shared by every plate, 60 mm wide with a 22 mm flank drop, 2 mm thick.</figcaption>
+      </figure>
+      <div class="cards">
+        <div class="card"><h3>plate_specs.csv</h3><p>Arc length, pivot position and hidden front for each plate.</p></div>
+        <div class="card"><h3>CT cross-section</h3><p>Averaged pe2–pl3 arch, scaled to 60 mm wide.</p></div>
+        <div class="card"><h3>Ring geometry</h3><p>65.1 mm underside ring; hinge line in the paper 30 mm below the crest.</p></div>
+        <div class="card"><h3>Rest pose</h3><p>Each joint opens to flat: the angle between neighbouring pivots plus 1.5°.</p></div>
+        <div class="card"><h3>Fit settings</h3><p>2 mm shell, 0.4 mm clearance, 3.2 mm pins.</p></div>
+      </div>
+    </section>
+
+    <section id="steps">
+      <h2>Operating steps</h2>
+      <figure>
+        <img src="img/shell-steps.png" alt="Twelve-panel figure showing how a shell is made, from cross-section to exported STL">
+        <figcaption>How a shell is made, from cross-section to exported STL.</figcaption>
+      </figure>
+      <ol class="numbered">
+        <li><b>Revolve the arch.</b> Sweep the cross-section around the roll axis, so each plate is a slice of a ring-shaped shell; thickness is added outward only.</li>
+        <li><b>Trim to length.</b> Cut the crest arc to the CT plate length; the head gets a 13.4 mm face flange.</li>
+        <li><b>Pose each joint.</b> Turn the plate behind about the paper hinge, from fully curled to flat.</li>
+        <li><b>Cut the pocket, raise the lip.</b> Sweep that plate's top surface in 140 steps; the envelope plus 0.4 mm becomes a pocket under a raised rear lip on the plate ahead. Built tail to head so stacked plates clear.</li>
+        <li><b>Clips, detail, check.</b> 45° clip wedges and lip steps so nothing needs supports; ridges, eyes and tail fan; collision sweep including pins; export STLs and 3MF print beds.</li>
+      </ol>
+    </section>
+
+    <section id="renders">
+      <h2>STL renders and checks</h2>
+      <div class="split">
+        <figure>
+          <img src="img/nesting-schematic.jpg" alt="Plate pe3 rotating under the raised rear lip of plate pe2">
+          <figcaption>One joint (pe2 | pe3): the plate behind sweeps under the plate ahead as the body opens to flat;
+            that swept envelope sets the pocket and the ≈5 mm lip step.</figcaption>
+        </figure>
+        <figure>
+          <img src="img/shell-plate-renders.png" alt="Renders of the head, a body plate and the pleotelson">
+          <figcaption>Head, a body plate and the pleotelson.</figcaption>
+        </figure>
+      </div>
+      <figure>
+        <img src="img/shell-assembly-renders.png" alt="All 14 shells curled into a ring and opened flat">
+        <figcaption>The fourteen shells curled into the 65.1 mm ring and opened flat.</figcaption>
+      </figure>
+      <div class="stats">
+        <div class="stat"><b>14/14</b><span>arc lengths match the CT spec</span></div>
+        <div class="stat"><b>0</b><span>collisions from curled to flat, pins included</span></div>
+        <div class="stat"><b>1.55 mm</b><span>thinnest wall; all parts watertight</span></div>
+        <div class="stat"><b>~85 g</b><span>PLA for the plate set</span></div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>script</th><th>role</th></tr></thead>
+          <tbody>
+            <tr><td><code>plate_specs.py</code></td><td>Per-plate table from the targets file → <code>plate_specs.csv</code></td></tr>
+            <tr><td><code>make_plates_v2.py</code></td><td>Arch, trim, joint sweep, pockets and lips, clips, detail, STL export (NumPy, SciPy, trimesh)</td></tr>
+            <tr><td><code>make_collars.py</code></td><td>Collars, brackets and pins, lined up with each plate's clips</td></tr>
+            <tr><td><code>--check</code></td><td>Collision sweep, watertightness, wall thickness, mass, 0.12 mm slice test → <code>report.json</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="connect">
+      <h2>How it all connects</h2>
+      <div class="split">
+        <figure>
+          <img src="img/connection-section.png" alt="Cross-section: carrier cell with collar, brackets and pins; plate clips onto the pins">
+          <figcaption>Cross-section through one carrier cell (schematic, not to scale).</figcaption>
+        </figure>
+        <ol class="numbered">
+          <li><b>Carrier cell.</b> The middle cell under each plate.</li>
+          <li><b>Collar + brackets.</b> A PLA band around the cell base; risers stand clear of the 2 mm side bulge.</li>
+          <li><b>Pins → plate clips.</b> 3.2 mm pins; each plate's 3.4 mm clips snap on and pivot.</li>
+          <li><b>Tail block.</b> The pleotelson is fixed to the rigid block that closes the air channel.</li>
+        </ol>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="wrap">
+    <p>Mackenzie Gillis · Colette Wells · Jared Stiller · University of Colorado Boulder, 2026</p>
+    <p><a href="https://github.com/mackenzieGillis/isopod-pneunet">Project repository</a> · Updated December 2026</p>
+  </footer>
+</body>
+</html>

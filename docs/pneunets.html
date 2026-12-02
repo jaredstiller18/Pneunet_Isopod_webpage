@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PneuNets | Isopod-Inspired Soft Robotic Actuation</title>
+  <meta name="description" content="A segmented soft PneuNet actuator designed by simulation to roll up joint-by-joint like the giant isopod Bathynomus.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Isopod-Inspired Soft Robotic Actuation</a>
+      <button class="menu-btn" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">&#9776;</button>
+    </div>
+    <nav class="tabs wrap">
+      <a href="index.html">Overview</a>
+      <a href="pneunets.html" class="active" aria-current="page">PneuNets</a>
+      <a href="targets.html">Targets</a>
+      <a href="optimization.html">Optimization</a>
+      <a href="shells.html">Shell Geometry</a>
+      <a href="build.html">Build & Test</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+
+    <h1>How PneuNet actuators bend and are made</h1>
+    <p class="lede">A PneuNet is a row of air chambers on a base slab. Inflating it makes the chambers push on each other,
+      and a layer that can't stretch turns that push into bending.</p>
+
+    <div class="split">
+      <div>
+        <svg class="pn-diagram" viewBox="0 0 420 150" role="img" aria-label="PneuNet diagram: six air chambers on a slab with a paper strain limiter">
+          <g fill="#3c7fb8">
+            <rect x="10" y="10" width="44" height="70" rx="6"/><rect x="62" y="10" width="44" height="70" rx="6"/>
+            <rect x="114" y="10" width="44" height="70" rx="6"/><rect x="166" y="10" width="44" height="70" rx="6"/>
+            <rect x="218" y="10" width="44" height="70" rx="6"/><rect x="270" y="10" width="44" height="70" rx="6"/>
+          </g>
+          <rect x="10" y="80" width="304" height="20" fill="#2f5f87"/>
+          <line x1="10" y1="108" x2="314" y2="108" stroke="#d9822b" stroke-width="3" stroke-dasharray="9 6"/>
+          <text x="324" y="48" font-size="13" fill="#3c7fb8">air chambers</text>
+          <text x="324" y="112" font-size="13" fill="#d9822b">paper strain</text>
+          <text x="324" y="128" font-size="13" fill="#d9822b">limiter</text>
+        </svg>
+        <ol class="numbered">
+          <li><b>Bend.</b> Pressurized chambers swell and push on each other. The paper in the floor can't stretch, so the body curls toward it.</li>
+          <li><b>Cast.</b> Printed two-part mold; platinum silicone degassed, poured, cured at least 12 h at room temperature, then demolded.</li>
+          <li><b>Close.</b> Base slab cast separately with the paper inside and glued on with the same silicone. The inlet is made with an incision from an X-acto knife.</li>
+        </ol>
+      </div>
+      <figure>
+        <img src="img/pneunet-july-cast.jpg" alt="Preliminary white silicone PneuNet inflated into a half circle">
+        <figcaption>Preliminary nine-chamber actuator (Shore 20A, July): 25 mL inflates it to a half circle; roughly
+          40 mL completes the circle. It validated the casting process and calibrated the simulation.</figcaption>
+      </figure>
+    </div>
+
+    <section>
+      <h2>Why a standard PneuNet isn't enough</h2>
+      <p>Identical chambers give a roughly uniform curl. The isopod needs some joints to fold hard and others barely at all,
+        so our actuator changes the chambers along its length:</p>
+      <div class="cards">
+        <div class="card"><h3>Every plate's cells are sized separately</h3><p>A joint that folds 27° gets tall cells with thin end walls; one that folds 9° gets short, stiffer cells.</p></div>
+        <div class="card"><h3>Carrier cells</h3><p>Each shell plate rides on the middle cell beneath it (1, 3 or 5 cells per plate). The cells either side are the free hinges.</p></div>
+        <div class="card"><h3>Rigid tail block</h3><p>The tail shield doesn't bend, so it sits on a stiff printed block that also closes the air channel.</p></div>
+        <div class="card"><h3>Plates on one ring</h3><p>All 14 plates are arcs of the same 65.1 mm ring, so they close neatly when the body rolls up.</p></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="wrap">
+    <p>Mackenzie Gillis · Colette Wells · Jared Stiller · University of Colorado Boulder, 2026</p>
+    <p><a href="https://github.com/mackenzieGillis/isopod-pneunet">Project repository</a> · Updated December 2026</p>
+  </footer>
+</body>
+</html>

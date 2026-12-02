@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Build & Test | Isopod-Inspired Soft Robotic Actuation</title>
+  <meta name="description" content="A segmented soft PneuNet actuator designed by simulation to roll up joint-by-joint like the giant isopod Bathynomus.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Isopod-Inspired Soft Robotic Actuation</a>
+      <button class="menu-btn" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">&#9776;</button>
+    </div>
+    <nav class="tabs wrap">
+      <a href="index.html">Overview</a>
+      <a href="pneunets.html">PneuNets</a>
+      <a href="targets.html">Targets</a>
+      <a href="optimization.html">Optimization</a>
+      <a href="shells.html">Shell Geometry</a>
+      <a href="build.html" class="active" aria-current="page">Build & Test</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+
+    <h1>Build &amp; test</h1>
+    <p class="lede">The cast actuator carries the 14 printed shells on collars and pins, assembled tail to head so each
+      plate's front tucks under the lip of the plate ahead.</p>
+
+    <section>
+      <h2>Final renderings</h2>
+      <div class="split">
+        <div>
+          <figure><img src="img/build-side.png" alt="Side view of the full assembly lying flat"><figcaption>Flat, side view.</figcaption></figure>
+          <figure><img src="img/build-34.png" alt="Three-quarter view of the full assembly lying flat"><figcaption>Flat, three-quarter view.</figcaption></figure>
+        </div>
+        <figure><img src="img/build-curled.png" alt="Full assembly rolled into a ring"><figcaption>Curled: the plates close over each other like the animal's.</figcaption></figure>
+      </div>
+      <!-- Final build photos go here:
+      <div class="grid">
+        <figure><img src="img/build-photo-flat.jpg" alt="Final build flat"><figcaption>Final build, 0 psi</figcaption></figure>
+        <figure><img src="img/build-photo-curled.jpg" alt="Final build curled"><figcaption>Final build, 30 psi</figcaption></figure>
+      </div> -->
+    </section>
+
+    <section>
+      <h2>Fabrication</h2>
+      <div class="cards">
+        <div class="card"><h3>Actuator</h3><p>Optimized actuator exported as an STL; two-part mold designed around it and printed. Shore 50A platinum silicone, degassed, cured at least 12 h; base slab with the paper limiter glued on.</p></div>
+        <div class="card"><h3>Shells</h3><p>14 plates in PLA on a Bambu X1 Carbon at 0.12 mm layers, standing on their front faces. Only the pleotelson needs supports.</p></div>
+        <div class="card"><h3>Collars &amp; brackets</h3><p>13 collars and 26 brackets with 3.2 mm pins, printed flat with no supports.</p></div>
+      </div>
+      <h3>Assembly</h3>
+      <ol class="steps">
+        <li>Slide each collar over the base of its carrier cell.</li>
+        <li>Plug two brackets into each collar, pins pointing outward.</li>
+        <li>Press each plate onto its pins until the clips snap on, working tail to head.</li>
+        <li>Fix the pleotelson to the tail block; glue in the inlet tube.</li>
+      </ol>
+    </section>
+
+    <section id="test">
+      <h2>Bench test</h2>
+      <p>Inflate in 5 psi steps to 30 psi, photograph side-on against a grid, fit the 13 seam angles from the photos with
+        the same script used on the animal, and compare with the simulated angles joint by joint.</p>
+    </section>
+
+  </main>
+
+  <footer class="wrap">
+    <p>Mackenzie Gillis · Colette Wells · Jared Stiller · University of Colorado Boulder, 2026</p>
+    <p><a href="https://github.com/mackenzieGillis/isopod-pneunet">Project repository</a> · Updated December 2026</p>
+  </footer>
+</body>
+</html>

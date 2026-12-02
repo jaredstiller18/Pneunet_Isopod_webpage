@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Optimization | Isopod-Inspired Soft Robotic Actuation</title>
+  <meta name="description" content="A segmented soft PneuNet actuator designed by simulation to roll up joint-by-joint like the giant isopod Bathynomus.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="brand" href="index.html">Isopod-Inspired Soft Robotic Actuation</a>
+      <button class="menu-btn" aria-label="Menu" onclick="document.body.classList.toggle('nav-open')">&#9776;</button>
+    </div>
+    <nav class="tabs wrap">
+      <a href="index.html">Overview</a>
+      <a href="pneunets.html">PneuNets</a>
+      <a href="targets.html">Targets</a>
+      <a href="optimization.html" class="active" aria-current="page">Optimization</a>
+      <a href="shells.html">Shell Geometry</a>
+      <a href="build.html">Build & Test</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+
+    <h1>Optimization: 48 variables, one score per simulation</h1>
+    <p class="lede">Every design is a Python description of the actuator. The optimizer proposes one, it is meshed and
+      inflated in FEBio, and the bend at each joint is scored against the animal.</p>
+
+    <nav class="subnav">
+      <a href="#variables">Variables &amp; fitness</a><a href="#workflow">Workflow</a>
+      <a href="#validation">Validation</a><a href="#final">Final optimization</a>
+    </nav>
+
+    <section id="variables">
+      <h2>Variables</h2>
+      <div class="split">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>variable</th><th>range</th></tr></thead>
+            <tbody>
+              <tr><td>Body width</td><td>15–25 mm</td></tr>
+              <tr><td>Slab thickness</td><td>1–4 mm</td></tr>
+              <tr><td>Side wall thickness</td><td>1.5–3.5 mm</td></tr>
+              <tr><td>Roof thickness</td><td>1.5–3.5 mm</td></tr>
+              <tr><td>Gap between cells</td><td>1–5 mm</td></tr>
+              <tr><td>Cells per plate</td><td>1, 3 or 5</td></tr>
+              <tr><td>Cell height, per plate</td><td>8–24 mm</td></tr>
+              <tr><td>End wall, per plate</td><td>1.2–3 mm</td></tr>
+              <tr><td>Tail run length</td><td>15–45 mm</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="callout fit">
+            <h3>Fitness (minimize)</h3>
+            <p class="eq">J = Σ max(0, |θ − θ*| − 3°)² + 0.05 · RMS²</p>
+            <p>Only misses outside the ±3° band count; the small RMS term breaks ties between designs that are all in band.</p>
+            <p><b>Hard limits:</b> peak stretch ≤ 1.8 (tearing) and side bulge ≤ 6 mm. Failed solves are pruned.</p>
+          </div>
+          <p class="muted">Fixed: 30 psi drive, Shore 50A platinum silicone, the 14 carrier pitches measured from the
+            animal, 30 mm plate height.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="workflow">
+      <h2>Workflow</h2>
+      <ol class="workflow">
+        <li><b>Guess a design</b><p>An optimizer picks the dimensions (starting randomly): how tall each cell is, how thick
+          the walls are, how many cells there are. It favors higher-scoring designs on the next pass.</p>
+          <code>optimize_multi.py</code> · Optuna</li>
+        <li><b>Describe it</b><p>The dimensions become a description of the actuator.</p><code>pneunet.py</code></li>
+        <li><b>Cut into blocks</b><p>That description divides the geometry into thousands of small hexahedral elements.
+          Originally done with Gmsh; a custom NumPy mesher was used in the end.</p><code>hexmesh.py</code></li>
+        <li><b>Inflate it in simulation</b><p>A physics solver pumps the virtual actuator up to 30 psi and calculates the
+          shape it bends into, including contact between cells and the material's stiffness.</p>
+          <code>febio_export.py</code> · FEBio</li>
+        <li><b>Score the bend</b><p>The angle at each joint is compared with the targets taken from the lateral image and CT
+          scans, using the fitness function above.</p><code>febio_export.py</code> · <code>optimize_multi.py</code></li>
+      </ol>
+      <p class="loop-note">↻ Scores feed back into <code>optimize_multi.py</code> to choose the next run's dimensions.</p>
+    </section>
+
+    <section id="validation">
+      <h2>Validating the simulation pipeline against a real part</h2>
+      <div class="split">
+        <div>
+          <p>Every design was chosen in simulation, using the mesher and a custom FEBio export script. Before trusting
+            145 simulated designs, we checked that the pipeline reproduces a part we could hold in our hands: the 9-cell
+            actuator cast in Shore 20A silicone.</p>
+          <h3>What the tests caught</h3>
+          <ul>
+            <li>The first model sagged 54°: it was missing the 4 mm slab glued under the paper. Added.</li>
+            <li>The newly added limiting layer was too stiff in bending. Changed to a paper-thin layer.</li>
+          </ul>
+        </div>
+        <figure>
+          <img src="img/calibrated-model.jpg" alt="Photo of the cast actuator overlaid with the calibrated simulation model">
+          <figcaption>Photo of the cast part with the calibrated model overlaid (held at the end face, level).</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section id="final">
+      <h2>Final optimization</h2>
+      <div class="two-col">
+        <div class="card"><h3>Local search around the best design so far</h3>
+          <p><b>Varied:</b> width ±1 mm, slab ±0.3 mm, side wall and roof ±0.2 mm, cell heights ±1.6 mm, end walls ±0.18 mm.</p></div>
+        <div class="card"><h3>Held fixed</h3>
+          <p>Gap between cells (1 mm), cells per plate (20 in total), and tail run length.</p></div>
+      </div>
+      <p>Each joint mostly responds to the cells beneath it, so the last few joints outside the band were closed with
+        small, targeted changes to those cells.</p>
+      <!-- Final actuator renders go here:
+      <div class="grid">
+        <figure><img src="img/final-flat.png" alt="Final actuator flat"><figcaption>Final actuator, 0 psi</figcaption></figure>
+        <figure><img src="img/final-curled.png" alt="Final actuator curled"><figcaption>Final actuator, 30 psi</figcaption></figure>
+      </div> -->
+    </section>
+
+  </main>
+
+  <footer class="wrap">
+    <p>Mackenzie Gillis · Colette Wells · Jared Stiller · University of Colorado Boulder, 2026</p>
+    <p><a href="https://github.com/mackenzieGillis/isopod-pneunet">Project repository</a> · Updated December 2026</p>
+  </footer>
+</body>
+</html>
